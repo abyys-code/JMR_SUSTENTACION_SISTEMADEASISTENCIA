@@ -1,5 +1,5 @@
 import {fechaISO,formatearFecha} from './formatDate.js';
-/** Keeps named ISO controls for existing forms/services; visible controls use DD/MM/AAAA. */
+/** Conserva los campos ISO usados por formularios y servicios; muestra DD/MM/AAAA al usuario. */
 export function installDateFields(root=document.body) {
   function enhance(input) {
     if(input.dataset.peruvianDate)return;

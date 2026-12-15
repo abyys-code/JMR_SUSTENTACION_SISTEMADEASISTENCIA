@@ -25,7 +25,7 @@ export function enableAttendanceSound(){
       return [key,audio];
     }));
     state='activating';lastError='';
-    // Called directly from a gesture: prime the real media elements silently.
+    // Desde una acción del usuario, preparar en silencio los elementos de audio.
     const attempts=Object.values(clips).map(audio=>{audio.muted=true;return Promise.resolve(audio.play()).finally(()=>{audio.pause();audio.currentTime=0;audio.muted=false;});});
     unlocking=Promise.all(attempts).then(()=>{state='running';notify();}).catch(failed).finally(()=>{unlocking=null;});
     notify();return unlocking;

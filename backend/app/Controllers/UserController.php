@@ -34,7 +34,7 @@ class UserController extends BaseController
         if ($action==='archive') Response::success($model->archive($id,$input,$actor['id'],$teachers),'Cuenta eliminada de la gestión operativa.');
         $data=$action==='update' ? $model->update($id,$input,$actor['id'],$teachers) : $model->setState($id,$input,$actor['id'],$teachers);
         if ($id===$actor['id'] && !empty($input['password'])) {
-            // Password replacement invalidates all sessions, including this one.
+            // Cambiar la contraseña invalida todas las sesiones, incluida la actual.
             \App\Core\Session::destroy();
             Response::success(['requiere_login'=>true],'Contraseña actualizada. Inicia sesión nuevamente.');
         }

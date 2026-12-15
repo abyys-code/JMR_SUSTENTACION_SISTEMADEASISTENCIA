@@ -56,7 +56,7 @@ for(const [directory,values] of [
     targets.push({file,value,directory:resolved});
   }
 }
-// Keep comments and existing values. Never print secrets.
+// Conservar los comentarios y valores existentes. Nunca mostrar las claves privadas.
 const encode=value=>{
   if(/[\r\n']/.test(value))throw new Error('Multiline or single-quoted values are not supported by the setup writer.');
   return /^[a-zA-Z0-9_./:@+-]*$/.test(value)?value:`'${value}'`;

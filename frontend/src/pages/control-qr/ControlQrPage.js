@@ -106,7 +106,7 @@ export async function renderControlQrPage(){
     const entry=queue.next();if(!entry)return;processing=true;
     try{
       const data=await(entry.source==='manual'?qrService.manual(entry.value):qrService.scan(entry.value,{operacion_id:entry.id,capturado_en:entry.captured}));
-      // Remove durably before playing a sound; replayed confirmations are shown once on this device.
+      // Quitar de forma persistente antes del sonido; cada confirmación se muestra una vez en este dispositivo.
       queue.remove(entry.id);if(disposed)return;offline=false;
       refreshStats(true);
       tone(data.duplicado?'ERROR':data.estado);
@@ -151,7 +151,7 @@ export async function renderControlQrPage(){
     }catch(error){if(!disposed&&version===searchVersion)searchResults.textContent=error.message;}
   }
   searchResults.onclick=e=>{const button=e.target.closest('[data-student]');if(!button)return;if(!canCapture()||sessionDisabled||offline){page.querySelector('#qr-queue').textContent=status?.aviso||'El ingreso no está habilitado. Revisa la jornada.';return;}activateAudio();submit(button.dataset.student,'manual');};
-  // El lector teclado termina con Enter. Recuperar su primera tecla fuera del campo
+  // Abi, recuerda: el lector USB termina con Enter. Recuperar su primera tecla fuera del campo
   // evita perder lecturas tras tocar controles, sin capturar la búsqueda manual.
   const readerKey=e=>{if(disposed||sessionDisabled||input.disabled||!page.isConnected||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target===input||e.target?.closest?.('#qr-drawer,#qr-incidents-toggle,#qr-audio')||(e.key===' '&&e.target?.closest?.('button,a')))return;if(e.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;if(e.key.length===1&&!e.repeat){e.preventDefault();input.focus({preventScroll:true});input.value+=e.key;}};
   document.addEventListener('keydown',readerKey);window.addEventListener('focus',focusReader);page.mount=focusReader;

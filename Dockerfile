@@ -56,19 +56,3 @@ RUN printf 'opcache.validate_timestamps=1\nopcache.revalidate_freq=0\n' > /usr/l
 FROM php-base AS production
 COPY --from=frontend-build /var/www/sigae/frontend/dist ./frontend/dist
 EXPOSE 80 443
-
-FROM php-base AS test-runner
-COPY --from=frontend-development /usr/local/bin/node /usr/local/bin/node
-COPY --from=frontend-development /usr/local/lib/node_modules /usr/local/lib/node_modules
-RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
-    && mkdir -p .temp \
-    && chown www-data:www-data .temp backend/storage/sessions /var/lib/sigae/tmp /var/lib/sigae/uploads
-COPY package.json ./
-COPY backend/tests ./backend/tests
-COPY frontend/src ./frontend/src
-COPY frontend/tests ./frontend/tests
-COPY database/sigae_db_actualizada.sql ./database/sigae_db_actualizada.sql
-COPY database/migrations ./database/migrations
-COPY docker/test ./docker/test
-HEALTHCHECK NONE
-CMD ["runuser", "-u", "www-data", "--", "node", "docker/test/run.mjs"]

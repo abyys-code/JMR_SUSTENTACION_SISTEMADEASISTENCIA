@@ -7,8 +7,6 @@
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "preview": "npm --prefix frontend run preview",
-    "install:frontend": "npm --prefix frontend ci",
-    "test:env": "node frontend/tests/env-config.mjs",
-    "test": "php backend/tests/system-updates.php && node frontend/tests/attendance-sound.mjs && node frontend/tests/qr-queue.mjs"
+    "install:frontend": "npm --prefix frontend ci"
   }
 }

@@ -1,5 +1,5 @@
 <?php
-// Development only: never reset credentials or create an account in a populated database.
+// Solo para desarrollo: no restablece credenciales ni crea cuentas en una base con usuarios.
 require '/var/www/sigae/backend/bootstrap.php';
 if (getenv('APP_ENV') !== 'development' || getenv('DB_HOST') !== 'db'
     || getenv('DB_NAME') === 'sigae_db' || getenv('SIGAE_TLS') !== 'off') {

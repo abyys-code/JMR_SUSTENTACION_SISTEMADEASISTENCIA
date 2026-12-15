@@ -1,7 +1,7 @@
 <?php
 namespace App\Services;
 
-/** PDF tables using embedded WinAnsi text and vector borders; no external rendering service. */
+/** Tablas PDF con texto WinAnsi y bordes vectoriales, sin un servicio externo de generación. */
 class ReportPdf
 {
     private array $pages=[];

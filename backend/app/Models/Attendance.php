@@ -101,7 +101,7 @@ class Attendance extends BaseModel
     }
     private function manualState(array $input,array $ctx):array
     {
-        // A manual correction records the selected state; it does not invent an arrival time.
+        // Una corrección manual guarda el estado elegido sin inventar una hora de ingreso.
         return [$input['estado'],null];
     }
     private function arrival(array $ctx,string $hour):array
@@ -192,8 +192,8 @@ class Attendance extends BaseModel
         $ctx=$this->context(['anio_escolar_id'=>$years[0]['id'],'fecha'=>$today]);
         if(!in_array($ctx['jornada']['modalidad']??null,['PRESENCIAL','VIRTUAL'],true))return $result;
         $end=SchemaVersion::end($this->db);$periods=SchemaVersion::periods($this->db);
-        // One eligible student per day, regardless of method or repeated historical links.
-        // If inconsistent overlapping links exist, the latest attendance supplies the state.
+        // Un estudiante habilitado por día, sin importar el método ni los vínculos históricos repetidos.
+        // Si existen vínculos superpuestos inconsistentes, la asistencia más reciente aporta el estado.
         $rows=$this->rows("SELECT COUNT(*) AS total,COUNT(a.id) AS registros,
             COALESCE(SUM(UPPER(a.estado) IN ('PRESENTE','PUNTUAL')),0) AS presentes,
             COALESCE(SUM(UPPER(a.estado)='TARDANZA'),0) AS tardanzas
@@ -207,7 +207,7 @@ class Attendance extends BaseModel
                 GROUP BY e.id) eligible LEFT JOIN asistencias a ON a.id=eligible.asistencia_id",
             [$ctx['jornada']['id'],$ctx['anio']['id'],$today,$today]);
         $summary=array_map('intval',$rows[0]);$summary['pendientes']=$summary['total']-$summary['registros'];
-        $summary['ingresos']=$summary['registros']; // Compatibility for existing consumers of qrStatus.
+        $summary['ingresos']=$summary['registros']; // Compatibilidad con los consumidores actuales de qrStatus.
         return ['fecha'=>$today,'disponible'=>true,'resumen'=>$summary];
     }
     public function scanQr($token,int $actorId,array $input=[],?float $received=null):array

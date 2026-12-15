@@ -1,4 +1,4 @@
-// Presentation labels only: API identifiers and stored states keep their original values.
+// Solo cambia los textos visibles; los identificadores de API y los estados guardados se conservan.
 const messages = new Map([
   ['Selecciona un valor válido para matrícula.', 'Selecciona un registro de estudiante válido.'],
   ['La solicitud contiene matrículas repetidas.', 'La solicitud contiene registros de estudiantes repetidos.'],

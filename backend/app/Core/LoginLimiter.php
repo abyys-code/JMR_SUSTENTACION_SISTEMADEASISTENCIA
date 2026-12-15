@@ -1,6 +1,6 @@
 <?php
 namespace App\Core;
-// Counters survive cookie deletion. File locking prevents concurrent bypasses.
+// Los contadores permanecen aunque se borren las cookies; el bloqueo evita omisiones concurrentes.
 class LoginLimiter
 {
     public static function attempt(string $username): void

@@ -1,4 +1,4 @@
-// Shared by the page and its service worker. No credentials are persisted.
+// Compartido por la pantalla y su trabajador en segundo plano. No se guardan credenciales.
 let opened;
 function database(){
   if(!globalThis.indexedDB)return Promise.reject(new Error('Este navegador no permite guardar asistencias localmente.'));
@@ -20,7 +20,7 @@ async function json(url,options={}){
   try{const response=await fetch(url,{...options,credentials:'include',cache:'no-store',signal:controller.signal});let payload;try{payload=await response.json();}catch{throw Object.assign(new Error('Respuesta no confirmada; se reintentará.'),{retryable:true});}if(!response.ok||!payload.success)throw Object.assign(new Error(payload.message||'No se pudo sincronizar.'),{status:response.status,retryable:[408,429,500,502,503,504].includes(response.status)});return payload.data;}finally{clearTimeout(timer);}
 }
 export async function synchronize(user){
-  // One request per student isolates a conflict without blocking other students.
+  // Una solicitud por estudiante aísla los conflictos sin bloquear a los demás.
   for(let count=0;count<100;count++){
     const row=await claim(user);if(!row)return;
     try{

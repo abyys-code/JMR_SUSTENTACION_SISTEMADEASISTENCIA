@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sourced as root before dropping privileges. No secrets are exported as values.
+# Se ejecuta como root antes de reducir privilegios; no exporta los secretos como valores.
 set -euo pipefail
 if [ "$(id -u)" = 0 ]; then
     install -d -o mysql -g mysql -m 0700 /run/sigae

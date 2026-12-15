@@ -121,7 +121,7 @@ class Student extends BaseModel
     private function saveGuardianAddress(int $id,array $input):void
     {
         $address=StudentInput::text($input,'direccion',255,false);
-        if($address===null)return; // empty never clears an existing address
+        if($address===null)return; // Una dirección vacía no borra la dirección existente.
         if(!$this->hasGuardianAddress())throw new HttpException('Activa la migración de dirección de apoderados.',409);
         $rows=$this->query('SELECT direccion FROM apoderados WHERE id=? FOR UPDATE',[$id]);
         $before=$rows[0]['direccion']??null;
@@ -144,7 +144,7 @@ class Student extends BaseModel
     }
     private function atomic(callable $operation, bool $dryRun=false)
     {
-        // DDL does not specify an engine: refuse writes if local tables cannot roll back.
+        // Como el esquema no especifica un motor, se rechazan escrituras si no se pueden revertir.
         $engines=$this->query("SELECT TABLE_NAME,ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('personas','estudiantes','apoderados','estudiante_apoderado','matriculas','anios_escolares','secciones','grados','niveles')");
         if (count($engines)!==9 || array_filter($engines,fn($row)=>strtoupper($row['ENGINE'] ?? '')!=='INNODB')) throw new HttpException('El registro requiere tablas InnoDB para garantizar la transacción. Revisa la configuración con el administrador.',503);
         $this->db->beginTransaction();
@@ -176,7 +176,7 @@ class Student extends BaseModel
         if ($rows) {
             $existing=$rows[0]; $differences=[];
             foreach ($person as $key=>$value) {
-                // Guardian gender is not requested; omitted gender is preserved.
+                // No se solicita el género del apoderado; el valor omitido se conserva.
                 if (in_array($key,['genero','correo'],true) && $value===null) continue;
                 $before=$existing[$key]===null || trim($existing[$key])==='' ? null : trim($existing[$key]);
                 $equal=$key==='tipo_documento' ? mb_strtolower($before ?? '')===mb_strtolower($value ?? '') : $before===$value;
@@ -213,7 +213,7 @@ class Student extends BaseModel
             return $this->detail($studentId);
         });
     }
-    /** Preview performs SELECTs only; confirmation re-plans under locks before writing. */
+    /** La vista previa solo consulta; al confirmar se vuelve a planificar con bloqueos antes de guardar. */
     public function importBatch(array $items,bool $preview,?string $revision=null):array
     {
         $plan=new \App\Services\StudentImportPlan($this->db);
@@ -251,7 +251,7 @@ class Student extends BaseModel
             foreach ($data['persona'] as $key=>$value) if (($current['estudiante'][$key] ?? null)!==$value) $changed=true;
             if ($changed && ($this->query('SELECT id FROM usuarios WHERE persona_id=?',[$personaId]) || $this->query('SELECT id FROM apoderados WHERE persona_id=?',[$personaId]))) throw new HttpException('Esta persona también está vinculada a una cuenta o apoderado. Su información compartida requiere revisión; no se actualizó.',409);
             $this->execute('UPDATE personas SET nombres=?,apellidos=?,tipo_documento=?,numero_documento=?,genero=?,correo=?,telefono=? WHERE id=?',array_merge(array_values($data['persona']),[$personaId]));
-            // Existing independent student codes are preserved during personal-data edits.
+            // Al editar datos personales se conservan los códigos de estudiante independientes.
             if($data['actualiza_discapacidad']&&!SchemaVersion::current($this->db)&&$data['discapacidad']['tiene_discapacidad']!==null)SchemaVersion::requireCurrent($this->db);
             if($data['actualiza_discapacidad']&&SchemaVersion::current($this->db))$this->execute('UPDATE estudiantes SET tiene_discapacidad=?,tipo_discapacidad=? WHERE id=?',[...array_values($data['discapacidad']),$id]);
             if($data['apoderado']){
@@ -278,7 +278,7 @@ class Student extends BaseModel
         $engines=$this->query("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('usuarios','roles')");
         if(count($engines)!==2 || array_filter($engines,fn($row)=>strtoupper($row['ENGINE'] ?? '')!=='INNODB')) throw new HttpException('La eliminación requiere tablas InnoDB.',503);
         return $this->atomic(function () use ($id,$revision,$actorId) {
-            // Same lock order as account/academic writes: permissions cannot change mid-operation.
+            // Mismo orden de bloqueo que usuarios y gestión académica para evitar cambios de permisos durante la operación.
             $this->query('SELECT id FROM roles ORDER BY id FOR UPDATE');
             $actor=$this->query('SELECT u.estado,r.nombre FROM usuarios u JOIN roles r ON r.id=u.rol_id WHERE u.id=? FOR UPDATE',[$actorId]);
             if(!$actor || (int)$actor[0]['estado']!==1 || strtoupper($actor[0]['nombre'])!=='ADMINISTRADOR') throw new HttpException('Tu cuenta ya no puede eliminar estudiantes.',403);

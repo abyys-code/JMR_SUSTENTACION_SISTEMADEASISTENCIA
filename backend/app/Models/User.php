@@ -24,7 +24,7 @@ class User extends BaseModel
     }
     public function recordLogin(int $id):void
     {
-        // Compatibility until the separately approved migration is deployed.
+        // Compatibilidad hasta aplicar la migración aprobada por separado.
         if(!$this->hasLastAccess())return;
         $this->execute('UPDATE usuarios SET ultimo_acceso_en=? WHERE id=?',[gmdate('Y-m-d H:i:s'),$id]);
     }
@@ -76,7 +76,7 @@ class User extends BaseModel
             'asignaciones'=>$this->rows('SELECT ad.id,ad.finalizado_en,ae.anio,c.nombre AS curso,n.nombre AS nivel,g.nombre AS grado,s.nombre AS seccion FROM asignaciones_docentes ad JOIN cursos c ON c.id=ad.curso_id JOIN secciones s ON s.id=ad.seccion_id JOIN grados g ON g.id=s.grado_id JOIN niveles n ON n.id=g.nivel_id JOIN anios_escolares ae ON ae.id=ad.anio_escolar_id WHERE ad.usuario_id=? ORDER BY ae.anio DESC,ad.id',[$id]),
             'tutorias'=>$this->rows('SELECT t.id,t.anio_escolar_id,t.seccion_id,'.(SchemaVersion::current($this->db)?'t.finalizado_en':'NULL AS finalizado_en').',ae.anio,n.nombre AS nivel,g.nombre AS grado,s.nombre AS seccion FROM tutorias t JOIN secciones s ON s.id=t.seccion_id JOIN grados g ON g.id=s.grado_id JOIN niveles n ON n.id=g.nivel_id JOIN anios_escolares ae ON ae.id=t.anio_escolar_id WHERE t.usuario_id=? ORDER BY ae.anio DESC,t.id',[$id])];
         $data['persona_compartida']=(bool)($this->rows('SELECT id FROM estudiantes WHERE persona_id=?',[$rows[0]['persona_id']]) || $this->rows('SELECT id FROM apoderados WHERE persona_id=?',[$rows[0]['persona_id']]));
-        // Opaque revision changes on password replacement without returning the stored hash.
+        // La revisión cambia al reemplazar la contraseña sin devolver el hash almacenado.
         $credential=$this->byId($id);
         $data['revision']=hash_hmac('sha256',json_encode($data).'|'.$credential['version_acceso'],$credential['password_hash']);
         return $data;
@@ -96,7 +96,7 @@ class User extends BaseModel
         $data=['persona'=>StudentInput::person($input['persona']),'username'=>StudentInput::text($input,'username',50),'rol_id'=>StudentInput::id($input['rol_id']??null,'rol'),'tutoria'=>$input['tutoria']??null];
         $password=$input['password']??null;
         if ($create || ($password!==null && $password!=='')) {
-            // PASSWORD_DEFAULT is bcrypt on supported PHP: reject silent truncation beyond 72 bytes.
+            // PASSWORD_DEFAULT usa bcrypt en PHP compatible: rechazar contraseñas de más de 72 bytes.
             if (!is_string($password) || trim($password)==='' || mb_strlen($password)<6 || strlen($password)>72 || strpos($password,"\0")!==false) throw new HttpException('La contraseña debe tener al menos 6 caracteres y un máximo de 72 bytes.');
             if (!is_string($input['password_confirmation']??null) || !hash_equals($password,$input['password_confirmation'])) throw new HttpException('La confirmación de contraseña no coincide.');
             $data['password']=$password;
@@ -111,7 +111,7 @@ class User extends BaseModel
         if (count($engines)!==3 || array_filter($engines,fn($row)=>strtoupper($row['ENGINE']??'')!=='INNODB')) throw new HttpException('La gestión de cuentas requiere tablas InnoDB.',503);
         $this->db->beginTransaction();
         try {
-            // Shared role-row locks serialize admin changes, including last-admin checks.
+            // Los bloqueos compartidos de roles ordenan los cambios y protegen al último administrador.
             $this->rows("SELECT id FROM roles WHERE UPPER(nombre) IN ('ADMINISTRADOR','AUXILIAR','DOCENTE') ORDER BY id FOR UPDATE");
             $actor=$this->rows('SELECT u.estado,r.nombre FROM usuarios u JOIN roles r ON r.id=u.rol_id WHERE u.id=? FOR UPDATE',[$actorId]);
             if (!$actor || (int)$actor[0]['estado']!==1 || strtoupper($actor[0]['nombre'])!=='ADMINISTRADOR') throw new HttpException('Tu cuenta ya no puede administrar usuarios.',403);
@@ -279,7 +279,7 @@ class User extends BaseModel
     }
     private function stateFilter(array $filters):string
     {
-        // Archived accounts remain distinct in storage but can be enabled from the directory.
+        // Las cuentas archivadas siguen siendo distintas y pueden habilitarse desde el directorio.
         $state=$filters['estado']??'1';
         if(in_array($state,['1',1],true))return 'u.estado=1';
         if(in_array($state,['0',0],true))return 'u.estado IN (0,2)';

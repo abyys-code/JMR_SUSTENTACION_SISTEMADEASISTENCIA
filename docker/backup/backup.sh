@@ -35,7 +35,7 @@ backup_once() {
         (cd /backups && sha256sum "$(basename "$weekly")") > "${weekly}.sha256" || return 1
         cp "${target}.manifest" "${weekly}.manifest" || return 1
     fi
-    # Retention is restricted to completed files belonging to this service.
+    # Solo se aplica la retención a respaldos completos de este servicio.
     find /backups -maxdepth 1 -type f -name "sigae-${MYSQL_DATABASE}-*.sql.gz*" ! -name '*.partial' -mmin +10080 -delete || return 1
     find /backups -maxdepth 1 -type f -name "weekly-${MYSQL_DATABASE}-*.sql.gz*" -mmin +40320 -delete || return 1
     sync || return 1
@@ -48,7 +48,7 @@ case "${1:-daemon}" in
     daemon)
         trap 'exit 0' TERM INT
         while :; do
-            # One daily run after the configured civil hour (default 23:00 Lima).
+            # Ejecuta una vez al día después de la hora configurada (23:00 de Lima por defecto).
             hour=${SIGAE_BACKUP_HOUR:-23}
             [[ "$hour" =~ ^([01][0-9]|2[0-3])$ ]] || exit 1
             last=$(cat /backups/last-success 2>/dev/null || true)

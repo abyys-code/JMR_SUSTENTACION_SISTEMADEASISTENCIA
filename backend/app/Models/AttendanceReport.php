@@ -7,7 +7,7 @@ use App\Services\StudentInput;
 use App\Services\CurrentSchoolYear;
 use PDO;
 
-/** Read-only reporting. All totals and exports are derived from the same filtered rows. */
+/** Reportes de solo lectura: los totales y las exportaciones usan las mismas filas filtradas. */
 class AttendanceReport extends BaseModel
 {
     public const STATES=['PRESENTE','TARDANZA','FALTA','JUSTIFICADO'];
@@ -71,7 +71,7 @@ class AttendanceReport extends BaseModel
         if($filters['q']!==''){$search='%'.str_replace(['!','%','_'],['!!','!%','!_'],$filters['q']).'%';$where.=" AND (CONCAT(p.apellidos,' ',p.nombres) LIKE ? ESCAPE '!' OR p.numero_documento LIKE ? ESCAPE '!' OR e.codigo_estudiante LIKE ? ESCAPE '!')";array_push($params,$search,$search,$search);}
         $canonical="CASE UPPER(a.estado) WHEN 'PUNTUAL' THEN 'PRESENTE' WHEN 'AUSENTE' THEN 'FALTA' ELSE UPPER(a.estado) END";
         if($filters['estado']!==''){$where.=" AND $canonical=?";$params[]=$filters['estado'];}
-        // The single SELECT supplies names, calendar, state and update version consistently.
+        // Una sola consulta SELECT obtiene de forma coherente nombres, calendario, estado y versión.
         $items=$this->rows("SELECT a.id,a.estado AS estado_original,a.estado_anterior,a.tipo_registro,a.hora_ingreso,a.fecha_hora_actualizacion,a.fecha_hora_registro,e.id AS estudiante_id,m.id AS matricula_id,e.codigo_estudiante,p.nombres,p.apellidos,n.nombre AS nivel,g.nombre AS grado,s.nombre AS seccion,s.id AS seccion_id,p.numero_documento,c.fecha,c.modalidad,j.id AS justificacion_id,j.motivo AS motivo_justificacion FROM asistencias a JOIN matriculas m ON m.id=a.matricula_id JOIN estudiantes e ON e.id=m.estudiante_id JOIN personas p ON p.id=e.persona_id JOIN secciones s ON s.id=m.seccion_id JOIN grados g ON g.id=s.grado_id JOIN niveles n ON n.id=g.nivel_id JOIN calendario_escolar c ON c.id=a.calendario_escolar_id LEFT JOIN justificaciones j ON j.asistencia_id=a.id".$where.' ORDER BY n.nombre,g.nombre,s.nombre,p.apellidos,p.nombres,e.id,c.fecha LIMIT 30001',$params);
         if(count($items)>30000)throw new HttpException('El reporte supera 30 000 registros. Reduce el periodo o selecciona un nivel o sección.',422);
         $summary=array_fill_keys(self::STATES,0);$students=[];$groups=[];$days=[];$warnings=[];

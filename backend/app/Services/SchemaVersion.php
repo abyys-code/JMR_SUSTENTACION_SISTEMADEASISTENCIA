@@ -2,7 +2,7 @@
 namespace App\Services;
 use PDO;
 
-/** Read-only compatibility while the separately delivered migration awaits activation. */
+/** Compatibilidad de solo lectura mientras la migración separada no se haya aplicado. */
 class SchemaVersion
 {
     private static ?\WeakMap $cache=null;

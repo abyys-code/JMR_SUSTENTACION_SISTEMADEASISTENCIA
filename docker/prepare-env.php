@@ -1,5 +1,5 @@
 <?php
-// Only backend settings reach www-data; SQL root/backup secrets remain private.
+// Solo la configuración del backend llega a www-data; las claves SQL de root y respaldo permanecen privadas.
 umask(0077);
 $settings = [];
 foreach (file('/opt/sigae/private/environment', FILE_IGNORE_NEW_LINES) ?: [] as $line) {

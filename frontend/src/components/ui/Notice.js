@@ -1,4 +1,4 @@
-// Render operation notices in their existing slot: no overlay, duplicate message or new service.
+// Mostrar los avisos en su espacio existente, sin superponer ni duplicar mensajes.
 const active=new WeakMap();
 const titles={success:'Correcto',error:'No se pudo completar',warning:'Revisa la información',info:'Información'};
 const paths={success:'<path d="m5 12 4 4L19 6"/>',error:'<path d="m8 8 8 8m0-8-8 8"/>',warning:'<path d="m12 3 10 18H2zM12 9v4m0 4h.01"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>'};

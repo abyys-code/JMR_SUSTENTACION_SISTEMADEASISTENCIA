@@ -1,4 +1,4 @@
-/** Presentation only. SQL/ISO calendar dates keep their original calendar day. */
+/** Solo presentación: las fechas SQL/ISO conservan su día original. */
 export function formatearFecha(value) {
   if (!value) return '-';
   const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[ T])/);

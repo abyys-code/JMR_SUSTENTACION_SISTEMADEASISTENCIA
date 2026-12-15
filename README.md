@@ -10,7 +10,7 @@ Requiere Docker Engine/Desktop con contenedores Linux y Docker Compose. Desde la
 
 La única configuración editable es `.env` en la raíz y su única plantilla es [`.env.example`](.env.example). PHP, Vite y Compose leen ese archivo. El generador completa secretos vacíos y conserva las contraseñas y claves QR; `docker/private/` contiene únicamente artefactos SQL derivados para Compose.
 
-Hay dos archivos Compose independientes: `compose.yaml` para desarrollo local y `compose.prod.yaml` para producción en EC2. Las pruebas se incluyen en el perfil opcional `test` del archivo local.
+Hay dos archivos Compose independientes: `compose.yaml` para desarrollo local y `compose.prod.yaml` para producción en EC2.
 
 ```powershell
 node docker/setup.mjs --env development
@@ -28,11 +28,6 @@ Abre [SIGAE local](http://localhost:3000). Si la base local no tiene cuentas, se
 Los puertos se publican solo en localhost y se ajustan en `.env`. Dentro de Docker se conservan `app:80` y `db:3306`.
 
 ```powershell
-# Suite completa PHP/Node, HTTP y Apache, con MySQL exclusivo de pruebas
-node docker/setup.mjs --env test
-docker compose -p sigae-tests --profile test run --build --rm test-runner
-docker compose -p sigae-tests --profile test down
-
 # Detener desarrollo conservando los datos
 docker compose down
 ```
@@ -45,7 +40,6 @@ Producción usa `compose.prod.yaml`, Cloudflare Tunnel para `jmr.yumito.fun`, HT
 - Instalación nueva: selecciona una base **vacía** e importa `database/sigae_db_actualizada.sql`; no ejecutarlo sobre la base institucional existente. Incluye los niveles/grados fijos y roles, sin cuentas ni datos personales.
 - Actualización existente: `database/migrations/20261027_simplificacion.sql` contiene los cambios separados, instrucciones y precauciones. Se probó con datos ficticios; no se aplicó sobre `sigae_db`. Requiere también `20261016_asignaciones_finalizacion.sql` si la instalación todavía no tiene esa columna.
 - La nueva versión mantiene consultas compatibles con la base anterior; las funciones que dependen de la estructura nueva requieren activar esa migración. Se conservan cursos/asignaciones/horarios de clase como historial; los permisos docentes dependen únicamente de tutorías vigentes. Las secciones se habilitan por periodo. Discapacidad queda nullable cuando no se conoce.
-- Pruebas actuales: `npm test` crea una base `sigae_test_updates_...` independiente y utiliza datos ficticios. Después inicia la API temporal con `php -S 127.0.0.1:8002 backend/tests/serve-fixture.php` y ejecuta: `node backend/tests/system-updates-http.mjs`. `php backend/tests/migration-updates.php` prueba la migración en otra base independiente. Los scripts históricos de pruebas previos se conservan como referencia de las reglas anteriores; no constituyen la suite actual.
 - Los Excel institucionales en `docs/datos_de_estudiantes/` se leen solo cuando se seleccionan para importar. No forman parte de la aplicación compilada. Los archivos admiten encabezados repetidos por aula y los formatos reales de Primaria/Secundaria. Las discrepancias entre código y DNI se rechazan por fila.
 - Sesiones: se retiró el cierre por inactividad. Se mantiene el límite absoluto previo de ocho horas, pendiente de aprobación para retirarlo.
 - Reportes: administrador consolidado por nivel/aula; auxiliar planilla por estudiante y fecha. Ambos exportan Excel/PDF respetando filtros. El total de registros y el número de estudiantes son medidas diferentes.

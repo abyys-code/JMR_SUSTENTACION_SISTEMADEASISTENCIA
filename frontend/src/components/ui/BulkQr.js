@@ -33,7 +33,7 @@ export async function openBulkQr(parent){
           if(Number(data.estudiante.id)!==Number(student.id))throw new Error('El QR recibido no corresponde al estudiante.');
           if(data.estudiante.estado!=='ACTIVO'){excluded.push(student);return;}
           if(!data.exportable&&!data.tiene_historial)data=await qrService.manage(student.id,'generar',data.revision,undefined,yearId);
-          // Fetch again: honor removals, QR revocations and concurrent changes before export.
+          // Consultar de nuevo antes de exportar para respetar bajas, QR desactivados y cambios simultáneos.
           data=await qrService.student(student.id,yearId);
           if(Number(data.estudiante.id)!==Number(student.id))throw new Error('El QR recibido no corresponde al estudiante.');
           if(!data.exportable||data.estudiante.estado!=='ACTIVO'){excluded.push(student);return;}

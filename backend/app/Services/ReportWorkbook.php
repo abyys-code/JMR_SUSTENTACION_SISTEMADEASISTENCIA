@@ -1,7 +1,7 @@
 <?php
 namespace App\Services;
 
-/** Small Open XML writer for these read-only reports. No PHP zip extension or Node on hosting. */
+/** Generador Open XML para reportes de solo lectura, sin requerir la extensión ZIP ni Node en el servidor. */
 class ReportWorkbook
 {
     private array $files=[];

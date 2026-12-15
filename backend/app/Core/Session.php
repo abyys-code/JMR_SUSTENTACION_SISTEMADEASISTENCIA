@@ -6,8 +6,8 @@ class Session
     {
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
-        // Retain private session files beyond an entire gate shift, including suspended tabs.
-        // Authentication lifetime is enforced separately by AuthMiddleware.
+        // Conservar los archivos privados de sesión durante toda la jornada, incluso con pestañas suspendidas.
+        // AuthMiddleware controla por separado la duración de la autenticación.
         $directory=dirname(__DIR__,2).'/storage/sessions';
         if(!is_dir($directory)&&!mkdir($directory,0700,true)&&!is_dir($directory))throw new \RuntimeException('Session storage unavailable');
         session_save_path($directory);

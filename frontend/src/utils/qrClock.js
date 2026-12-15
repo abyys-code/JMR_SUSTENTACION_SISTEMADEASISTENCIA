@@ -1,4 +1,4 @@
-// Wire instants remain UTC. Only elapsed monotonic time advances the PHP anchor.
+// Las marcas transmitidas permanecen en UTC; un reloj monotónico avanza la referencia de PHP.
 export class QrClock {
   constructor({wall=()=>Date.now(),mono=()=>performance.now()}={}){this.wall=wall;this.mono=mono;this.ready=false;}
   sync(epoch,started){

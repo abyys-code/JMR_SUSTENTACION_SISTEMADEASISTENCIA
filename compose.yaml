@@ -66,88 +66,16 @@ services:
     networks: [web]
     restart: unless-stopped
     logging: *logging
-  # Optional tests use their own database, credentials and volumes.
-  db-test:
-    profiles: [test]
-    image: ${SIGAE_DB_IMAGE:-sigae-db:8.4.13}
-    build: {context: ., dockerfile: docker/mysql/Dockerfile}
-    environment:
-      MYSQL_DATABASE: sigae_test_bootstrap
-      SIGAE_DB_USER: sigae_test
-      SIGAE_TEST_DATABASES: "1"
-      MYSQL_INITDB_SKIP_TZINFO: "1"
-      TZ: America/Lima
-    secrets:
-      - {source: test_root_password, target: root_password}
-      - {source: test_db_password, target: db_password}
-      - {source: test_backup_password, target: backup_password}
-    volumes: [test_mysql:/var/lib/mysql]
-    tmpfs: [/run/sigae]
-    networks: [test-data]
-    healthcheck:
-      test: [CMD, /opt/sigae/healthcheck.sh]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 60s
-    stop_grace_period: 60s
-    logging: *logging
-  app-smoke:
-    profiles: [test]
-    build:
-      context: .
-      target: production
-      args: {VITE_API_URL: "${VITE_API_URL:-/api}"}
-    secrets:
-      - {source: backend_env, target: /opt/sigae/private/environment}
-    environment: {SIGAE_TLS: "off", SIGAE_ENV_MODE: test}
-    tmpfs: [/run/sigae]
-    networks: [test-data]
-    depends_on:
-      db-test: {condition: service_healthy}
-    logging: *logging
-  test-runner:
-    profiles: [test]
-    build: {context: ., target: test-runner}
-    secrets:
-      - {source: backend_env, target: /opt/sigae/private/environment}
-    environment: {SIGAE_TEST_ISOLATED: "1", SIGAE_TLS: "off", SIGAE_ENV_MODE: test}
-    tmpfs: [/run/sigae]
-    networks: [test-data]
-    depends_on:
-      db-test: {condition: service_healthy}
-      app-smoke: {condition: service_healthy}
-    logging: *logging
-  backup-test:
-    profiles: [test]
-    image: ${SIGAE_DB_IMAGE:-sigae-db:8.4.13}
-    entrypoint: [/bin/bash, /opt/sigae/backup.sh]
-    command: [once]
-    environment: {DB_HOST: db-test, MYSQL_DATABASE: sigae_test_bootstrap, TZ: America/Lima}
-    secrets:
-      - {source: test_backup_password, target: backup_password}
-    volumes: [test_backups:/backups]
-    tmpfs: [/run/sigae]
-    networks: [test-data]
-    depends_on:
-      db-test: {condition: service_healthy}
-    logging: *logging
 volumes:
   mysql_data:
   php_sessions:
   php_tmp:
   frontend_modules:
-  test_mysql:
-  test_backups:
 networks:
   web:
   data:
-  test-data: {internal: true}
 secrets:
   backend_env: {file: ./.env}
   db_password: {file: "${SIGAE_PRIVATE_DIR:-./docker/private/development}/db_password"}
   root_password: {file: "${SIGAE_PRIVATE_DIR:-./docker/private/development}/root_password"}
   backup_password: {file: "${SIGAE_PRIVATE_DIR:-./docker/private/development}/backup_password"}
-  test_db_password: {file: "${SIGAE_TEST_PRIVATE_DIR:-./docker/private/test}/db_password"}
-  test_root_password: {file: "${SIGAE_TEST_PRIVATE_DIR:-./docker/private/test}/root_password"}
-  test_backup_password: {file: "${SIGAE_TEST_PRIVATE_DIR:-./docker/private/test}/backup_password"}

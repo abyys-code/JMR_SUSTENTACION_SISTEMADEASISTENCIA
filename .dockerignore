@@ -1,4 +1,4 @@
-# Allow-list: private configuration never reaches the builder.
+# Lista permitida: la configuración privada nunca se envía a la construcción.
 **
 !Dockerfile
 !docker/
@@ -13,8 +13,6 @@
 !frontend/src/**
 !frontend/public/
 !frontend/public/**
-!frontend/tests/
-!frontend/tests/**
 !backend/
 !backend/bootstrap.php
 !backend/composer.json
@@ -30,8 +28,6 @@
 !backend/bin/**
 !backend/scripts/
 !backend/scripts/**
-!backend/tests/
-!backend/tests/**
 !database/
 !database/sigae_db_actualizada.sql
 !database/migrations/

@@ -1,4 +1,4 @@
-// Persist before sending: the same operation and capture survive retries and reloads.
+// Abi, importante: guardar antes de enviar conserva la operación y la captura entre reintentos y recargas.
 export class QrQueue {
   constructor(userId,storage=localStorage){
     this.storage=storage;this.key=`sigae:qr-queue:v1:${userId}`;

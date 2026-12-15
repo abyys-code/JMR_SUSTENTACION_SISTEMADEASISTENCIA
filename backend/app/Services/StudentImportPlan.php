@@ -4,7 +4,7 @@ namespace App\Services;
 use App\Core\HttpException;
 use PDO;
 
-/** Plans from a consistent read snapshot. No SQL mutations during planning. */
+/** Planifica desde una lectura coherente, sin modificar la base de datos durante la vista previa. */
 class StudentImportPlan
 {
     private array $state=[];
@@ -35,7 +35,7 @@ class StudentImportPlan
         }
         $revision=hash('sha256',json_encode([$items,$this->state,$hasAddress,date('Y-m-d')],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
         $errors=[];$rows=[];$actions=[];$seen=[];$codes=[];$guardians=[];
-        // Merge compatible partial guardian fields before planning any row.
+        // Reunir los datos parciales compatibles del apoderado antes de planificar las filas.
         foreach($items as $item){
             $g=$item['guardian']??[];$dni=$g['numero_documento']??'';
             if($dni==='')continue;

@@ -1,4 +1,4 @@
-// Preserve OOXML dimensions: twips / 20 = points; QR 1440000 EMU = 40 mm.
+// Conservar las medidas OOXML: twips / 20 = puntos; QR de 1440000 EMU = 40 mm.
 export async function buildQrDocument(students){
   const {jsPDF}=await import('jspdf');
   return composeQrPdf(students,jsPDF).output('blob');
@@ -27,7 +27,7 @@ export function composeQrPdf(students,jsPDF){
     let top=75;
     for(let start=0;start<page.items.length;start+=3){
       const row=page.items.slice(start,start+3);let height=155;
-      // Measure wrapping before drawing so a long name cannot overlap the next row.
+      // Medir el ajuste antes de dibujar para que un nombre largo no invada la siguiente fila.
       pdf.setFont('helvetica','normal');pdf.setFontSize(10);
       for(const item of row){const nameHeight=pdf.splitTextToSize(clean(item.name),160).length*11.5;pdf.setFontSize(8);const keyHeight=pdf.splitTextToSize(clean(page.key),160).length*9.2;pdf.setFontSize(10);height=Math.max(height,113.386+nameHeight+keyHeight+18);}
       if(top+height>807.9)throw new Error('El contenido de una tarjeta excede el espacio de la página. No se descargó un PDF recortado.');
